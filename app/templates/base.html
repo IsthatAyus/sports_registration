@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sports Club Registration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Sports Club</strong>
+    <nav>
+      {% for endpoint, label in [('registration.register','Registration'), ('teams.index','Teams'),
+         ('games.index','Games'), ('records.index','Records'), ('backup.index','Backup')] %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="on"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main>
+    {% for message in get_flashed_messages() %}<p class="note">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

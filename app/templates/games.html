@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>Games</h1>
+<form method="post" class="row">
+  {{ m.csrf() }}<input name="name" placeholder="New game" maxlength="50" required>
+  <select name="kind" aria-label="Game type"><option value="team">Team game</option><option value="individual">Individual game</option></select>
+  <button>Add game</button>
+</form>
+<div class="reg">
+  {% for kind, title, other in [('team', 'Team games', 'individual'), ('individual', 'Individual games', 'team')] %}
+  <section>
+    <h2>{{ title }}</h2>
+    {% for g in games if g['kind'] == kind %}
+    <div class="row">
+      <form method="post" action="{{ url_for('games.rename', gid=g['id']) }}" class="row">
+        {{ m.csrf() }}<input name="name" value="{{ g['name'] }}" maxlength="50" required><button>Rename</button>
+      </form>
+      <form method="post" action="{{ url_for('games.move', gid=g['id']) }}">
+        {{ m.csrf() }}<button>Move to {{ other }}</button>
+      </form>
+      <form method="post" action="{{ url_for('games.remove', gid=g['id']) }}" data-confirm="Remove this game?">
+        {{ m.csrf() }}<button class="danger">Remove</button>
+      </form>
+    </div>
+    {% else %}<p>None yet.</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

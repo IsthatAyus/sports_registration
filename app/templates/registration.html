@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ "Edit participant" if pid else "Register a participant" }}</h1>
+<form method="post" class="reg">
+  {{ m.csrf() }}
+  <section>
+    <h2>Participant details</h2>
+    <div class="fields">{{ m.person_fields(person, config) }}</div>
+  </section>
+  <section>
+    <h2>Team games</h2>
+    <p>Choosing a team is optional.</p>
+    {% for g in games if g['kind'] == 'team' %}{% set id = g['id'] %}
+    <div class="game">
+      <label class="pick"><input type="checkbox" name="games" value="{{ id }}" {% if id in selected %}checked{% endif %}> {{ g['name'] }}{% if not g['active'] %} (removed){% endif %}</label>
+      <div class="team">
+        <select name="team_{{ id }}" aria-label="Team for {{ g['name'] }}">
+          <option value="">No team</option>
+          {% for t in teams if t['game_id'] == id %}
+          <option value="{{ t['id'] }}" {% if chosen.get(id) == t['id']|string %}selected{% endif %}>{{ t['name'] or 'Team %d' % t['id'] }}</option>
+          {% endfor %}
+          {% if g['active'] %}<option value="new" {% if chosen.get(id) == 'new' %}selected{% endif %}>Create a new team</option>{% endif %}
+        </select>
+        <input class="newname" name="newteam_{{ id }}" value="{{ new_names.get(id, '') }}" placeholder="New team name (optional)" maxlength="50">
+      </div>
+    </div>
+    {% else %}<p>No team games yet.</p>{% endfor %}
+  </section>
+  <section>
+    <h2>Individual games</h2>
+    {% for g in games if g['kind'] == 'individual' %}
+    <div class="game">
+      <label class="pick"><input type="checkbox" name="games" value="{{ g['id'] }}" {% if g['id'] in selected %}checked{% endif %}> {{ g['name'] }}{% if not g['active'] %} (removed){% endif %}</label>
+    </div>
+    {% else %}<p>No individual games yet.</p>{% endfor %}
+  </section>
+  {{ m.duplicate_warning(dups) }}
+  <button class="save">Save participant</button>
+</form>
+{% endblock %}

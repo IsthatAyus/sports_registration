@@ -1,0 +1,27 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro choose(label, name, options, value, blank='Choose') %}
+<label>{{ label }}
+  <select name="{{ name }}">
+    <option value="">{{ blank }}</option>
+    {% for o in options %}<option value="{{ o }}" {% if o|string == value|string %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro person_fields(p, config) %}
+<label>Name <input name="name" value="{{ p['name'] if p else '' }}" maxlength="100" required></label>
+{{ choose('Semester', 'semester', config.SEMESTERS, p['semester'] if p else '') }}
+{{ choose('Course', 'course', config.COURSES, p['course'] if p else '') }}
+{{ choose('Sex', 'sex', config.SEXES, p['sex'] if p else '') }}
+{% endmacro %}
+
+{% macro duplicate_warning(dups) %}
+{% if dups %}
+<div class="note">
+  <p>Someone with this name, course and semester is already registered.</p>
+  {% for d in dups %}<p><a href="{{ url_for('registration.register', pid=d['id']) }}">Open {{ d['name'] }} ({{ d['sex'] }})</a></p>{% endfor %}
+  <button name="force" value="1">Save as a different person</button>
+</div>
+{% endif %}
+{% endmacro %}

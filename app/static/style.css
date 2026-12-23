@@ -1,0 +1,35 @@
+body { font-family: "Segoe UI", Ubuntu, sans-serif; margin: 0; background: #f4f7f4; color: #18261d; }
+header { background: #175c36; color: #fff; padding: 12px 24px; display: flex; gap: 32px; flex-wrap: wrap; border-bottom: 4px solid #f2c230; }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a { color: #fff; text-decoration: none; }
+nav a.on { border-bottom: 2px solid #f2c230; }
+main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+label { display: block; margin: 8px 0; }
+label.check { margin: 4px 0; }
+input, select, button { font: inherit; padding: 6px 10px; }
+button { background: #175c36; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+button.danger { background: #a12b2b; }
+fieldset { margin: 12px 0; border: 1px solid #b9c9bd; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.note { background: #fff3c4; padding: 8px 12px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #dce5de; }
+td form { display: inline; }
+
+/* Registration page */
+.reg section { background: #fff; border: 1px solid #dce5de; border-radius: 6px; padding: 16px 20px; margin-bottom: 16px; }
+.reg h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 20px; }
+.fields input, .fields select { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; height: 40px; }
+.game { display: grid; grid-template-columns: 180px 1fr; gap: 12px; align-items: center; min-height: 52px; border-top: 1px solid #e8eee9; }
+.pick { margin: 0; }
+.team { display: flex; gap: 8px; flex-wrap: wrap; }
+.game:not(:has(.pick input:checked)) .team { display: none; }
+.team:not(:has(option[value="new"]:checked)) .newname { display: none; }
+.save { padding: 10px 24px; }
+@media (max-width: 560px) { .game { grid-template-columns: 1fr; padding: 8px 0; } }
+
+/* Team page */
+.reg h2.sub { margin-top: 20px; }
+.reg label.member { margin: 0; padding: 10px 0; border-top: 1px solid #e8eee9; }
+.reg section .save { margin-top: 14px; }

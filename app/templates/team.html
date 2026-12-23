@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ team['name'] or 'Team %d' % team['id'] }} ({{ team['game'] }})</h1>
+<div class="reg">
+  <form method="post">
+    {{ m.csrf() }}
+    <section>
+      <h2>Team details</h2>
+      <div class="fields">
+        <label>Team name (optional) <input name="name" value="{{ team['name'] or '' }}" maxlength="50"></label>
+      </div>
+      <h2 class="sub">Members</h2>
+      {% for p in eligible %}
+      <label class="member"><input type="checkbox" name="members" value="{{ p['id'] }}" {% if p['team_id'] %}checked{% endif %}>
+        {{ p['name'] }}, {{ p['course'] }}, semester {{ p['semester'] }}, {{ p['sex'] }}</label>
+      {% else %}<p>No one is available for this game yet. Add a participant below.</p>{% endfor %}
+      <button class="save">Save team</button>
+    </section>
+  </form>
+  {% if team['active'] %}
+  <form method="post">
+    {{ m.csrf() }}<input type="hidden" name="action" value="new">
+    <section>
+      <h2>Add a new participant</h2>
+      <div class="fields">{{ m.person_fields(new, config) }}</div>
+      {{ m.duplicate_warning(dups) }}
+      <button class="save">Add to team</button>
+    </section>
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('teams.delete', tid=team['id']) }}" data-confirm="Delete this team?">
+    {{ m.csrf() }}<button class="danger">Delete team</button>
+  </form>
+</div>
+{% endblock %}

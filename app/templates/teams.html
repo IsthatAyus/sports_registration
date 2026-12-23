@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>Teams</h1>
+<form method="post" class="row">
+  {{ m.csrf() }}
+  <select name="game" required><option value="">Choose game</option>
+    {% for g in games %}<option value="{{ g['id'] }}">{{ g['name'] }}</option>{% endfor %}
+  </select>
+  <input name="name" placeholder="Team name (optional)" maxlength="50">
+  <button>Create team</button>
+</form>
+<table>
+  <tr><th>Team</th><th>Game</th><th>Members</th></tr>
+  {% for t in teams %}
+  <tr><td><a href="{{ url_for('teams.team', tid=t['id']) }}">{{ t['name'] or 'Team %d' % t['id'] }}</a></td><td>{{ t['game'] }}</td><td>{{ t['size'] }}</td></tr>
+  {% else %}<tr><td colspan="3">No teams yet. Create one above.</td></tr>{% endfor %}
+</table>
+{% endblock %}
