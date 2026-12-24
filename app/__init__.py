@@ -5,7 +5,7 @@ from flask import Flask, redirect, url_for
 from flask_wtf import CSRFProtect
 
 from . import auth, config, db
-from .routes import backup, export, games, records, registration, teams
+from .routes import backup, export, games, records, registration, teams, tiesheet
 
 
 def create_app(online=False):
@@ -29,7 +29,7 @@ def create_app(online=False):
     app.teardown_appcontext(db.close_db)
     db.init_db()
     app.jinja_env.globals.update(config=config)
-    for module in (games, registration, teams, records, export, backup):
+    for module in (games, registration, teams, records, export, backup, tiesheet):
         app.register_blueprint(module.bp)
 
     @app.route("/")

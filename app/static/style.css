@@ -33,3 +33,13 @@ td form { display: inline; }
 .reg h2.sub { margin-top: 20px; }
 .reg label.member { margin: 0; padding: 10px 0; border-top: 1px solid #e8eee9; }
 .reg section .save { margin-top: 14px; }
+
+/* Tie sheet */
+.bracket { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 8px; }
+.round { min-width: 210px; display: flex; flex-direction: column; justify-content: space-around; }
+.round h2 { font-size: 1rem; }
+.match { border: 1px solid #b9c9bd; border-radius: 6px; margin: 8px 0; overflow: hidden; }
+.match .side { display: block; width: 100%; text-align: left; border-radius: 0; background: #fff; color: #18261d; border-bottom: 1px solid #dce5de; }
+.match .side.won { background: #f2c230; font-weight: bold; }
+.match .side:disabled { cursor: default; }
+@media print { header, .noprint { display: none; } main { max-width: none; } .bracket { overflow: visible; } * { print-color-adjust: exact; } }

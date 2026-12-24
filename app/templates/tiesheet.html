@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>Tie sheet{% if game %}: {{ game['name'] }}{% endif %}</h1>
+<form method="get" class="row noprint">
+  <select name="game" required aria-label="Game"><option value="">Choose game</option>
+    {% for g in games %}<option value="{{ g['id'] }}" {% if game and g['id'] == game['id'] %}selected{% endif %}>{{ g['name'] }} ({{ g['kind'] }})</option>{% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+{% if game %}
+<div class="row noprint">
+  <form method="post" action="{{ url_for('tiesheet.make', gid=game['id']) }}" {% if rounds %}data-confirm="Draw again? The current tie sheet and results will be lost."{% endif %}>
+    {{ m.csrf() }}<button>{{ "Draw again" if rounds else "Make random draw" }} ({{ count }} entries now)</button>
+  </form>
+  {% if rounds %}<a href="{{ url_for('tiesheet.excel', gid=game['id']) }}">Export to Excel</a>{% endif %}
+</div>
+{% if rounds %}
+<p class="noprint">Click the winner of each match. To print, press Ctrl+P.</p>
+{% set last = rounds[-1][0]['winner'] %}
+{% if last %}<p class="note">Champion: <strong>{{ last }}</strong></p>{% endif %}
+<div class="bracket">
+  {% for matches in rounds %}{% set r = loop.index0 %}
+  <div class="round">
+    <h2>{{ title(r, rounds|length) }}</h2>
+    {% for match in matches %}{% set n = loop.index0 %}
+    <form method="post" action="{{ url_for('tiesheet.winner', gid=game['id']) }}" class="match">
+      {{ m.csrf() }}<input type="hidden" name="round" value="{{ r }}"><input type="hidden" name="match" value="{{ n }}">
+      {% for name in (match['a'], match['b']) %}
+      <button name="side" value="{{ loop.index0 }}" class="side {% if name and name == match['winner'] %}won{% endif %}"
+        {% if match['bye'] or not (match['a'] and match['b']) %}disabled{% endif %}>{{ name or ('Bye' if match['bye'] else 'To be decided') }}{% if name and name == match['winner'] %} ✓{% endif %}</button>
+      {% endfor %}
+    </form>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}<p>No draw yet for this game.</p>{% endif %}
+{% endif %}
+{% endblock %}

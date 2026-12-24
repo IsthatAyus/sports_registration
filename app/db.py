@@ -29,11 +29,18 @@ def close_db(error=None):
 
 
 def migrate(conn):
-    """Version 2: every game is a team or an individual game."""
+    """Upgrade an older database: 2 adds game types, 3 adds tie sheets."""
     if conn.execute("PRAGMA user_version").fetchone()[0] == 1:
         conn.execute("ALTER TABLE games ADD COLUMN kind TEXT NOT NULL DEFAULT 'team' "
                      "CHECK (kind IN ('team', 'individual'))")
         conn.execute("PRAGMA user_version = 2")
+        conn.commit()
+
+
+    if conn.execute("PRAGMA user_version").fetchone()[0] == 2:
+        conn.execute("CREATE TABLE draws (game_id INTEGER PRIMARY KEY "
+                     "REFERENCES games(id) ON DELETE CASCADE, data TEXT NOT NULL)")
+        conn.execute("PRAGMA user_version = 3")
         conn.commit()
 
 
