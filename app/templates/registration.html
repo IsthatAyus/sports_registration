@@ -2,7 +2,7 @@
 {% block content %}
 <h1>{{ "Edit participant" if pid else "Register a participant" }}</h1>
 <form method="post" class="reg">
-  {{ m.csrf() }}
+  {{ m.csrf() }}<input type="hidden" name="version" value="{{ version }}">
   <section>
     <h2>Participant details</h2>
     <div class="fields">{{ m.person_fields(person, config) }}</div>

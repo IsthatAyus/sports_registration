@@ -1,6 +1,7 @@
 """Knockout tie sheets: random draw, record winners, advance automatically."""
 import json
 import random
+import secrets
 from io import BytesIO
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
@@ -82,6 +83,7 @@ def index():
     data = load(conn, gid) if game else None
     rounds = build(data) if data else []
     return render_template("tiesheet.html", games=games, game=game, rounds=rounds, title=title,
+                           draw_id=data.get("id", "") if data else "",
                            count=len(entrants(conn, game)) if game else 0)
 
 
@@ -95,31 +97,45 @@ def make(gid):
     if len(names) < 2:
         flash("At least 2 teams or players are needed for a draw.")
     else:
-        save(conn, gid, {"players": draw(names), "winners": {}})
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            old = load(conn, gid)
+            if request.form.get("draw", "") != (old or {}).get("id", ""):
+                flash("Someone else just made a draw. Here it is.")
+            else:
+                save(conn, gid, {"id": secrets.token_hex(8),
+                                 "players": draw(names), "winners": {}})
     return redirect(url_for(".index", game=gid))
 
 
 @bp.post("/<int:gid>/winner")
 def winner(gid):
     conn = get_db()
-    data = load(conn, gid)
     r = request.form.get("round", type=int)
     m = request.form.get("match", type=int)
     side = request.form.get("side", type=int)
-    rounds = build(data) if data else []
-    if (r is None or m is None or side not in (0, 1)
-            or not 0 <= r < len(rounds) or not 0 <= m < len(rounds[r])):
-        abort(400)
-    match = rounds[r][m]
-    if not match["bye"] and match["a"] is not None and match["b"] is not None:
-        if data["winners"].get(f"{r}-{m}") != side:
-            data["winners"][f"{r}-{m}"] = side
-            # A changed result clears the later matches that depended on it
-            later_r, later_m = r + 1, m // 2
-            while later_r < len(rounds):
-                data["winners"].pop(f"{later_r}-{later_m}", None)
-                later_r, later_m = later_r + 1, later_m // 2
-            save(conn, gid, data)
+    with conn:  # read and write as one step, so no result gets lost
+        conn.execute("BEGIN IMMEDIATE")
+        data = load(conn, gid)
+        rounds = build(data) if data else []
+        if (r is None or m is None or side not in (0, 1)
+                or not 0 <= r < len(rounds) or not 0 <= m < len(rounds[r])):
+            flash("This tie sheet has changed. Here is the latest.")
+            return redirect(url_for(".index", game=gid))
+        match, key = rounds[r][m], f"{r}-{m}"
+        seen = (request.form.get("draw"), request.form.get("seen"))
+        now = (data.get("id", ""), str(match["winner"] or ""))
+        if seen != now:
+            flash("Someone else updated this match. Check the latest result.")
+        elif not match["bye"] and match["a"] is not None and match["b"] is not None:
+            if data["winners"].get(key) != side:
+                data["winners"][key] = side
+                # A changed result clears the later matches that depended on it
+                later_r, later_m = r + 1, m // 2
+                while later_r < len(rounds):
+                    data["winners"].pop(f"{later_r}-{later_m}", None)
+                    later_r, later_m = later_r + 1, later_m // 2
+                save(conn, gid, data)
     return redirect(url_for(".index", game=gid))
 
 

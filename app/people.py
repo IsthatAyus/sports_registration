@@ -1,4 +1,6 @@
 """Participant helpers shared by the Registration, Teams and Records pages."""
+import hashlib
+
 from . import config
 
 
@@ -30,3 +32,24 @@ def add_person(conn, p, game_ids):
     conn.executemany("INSERT INTO registrations VALUES (?,?)",
                      [(pid, gid) for gid in game_ids])
     return pid
+
+
+def fingerprint(conn, key, *queries):
+    """Changes whenever the rows do, so we can tell if a page is out of date."""
+    rows = [[tuple(r) for r in conn.execute(q, (key,))] for q in queries]
+    return hashlib.sha256(repr(rows).encode()).hexdigest()
+
+
+def person_version(conn, pid):
+    return fingerprint(
+        conn, pid,
+        "SELECT * FROM participants WHERE id=?",
+        "SELECT game_id FROM registrations WHERE participant_id=? ORDER BY game_id",
+        "SELECT team_id FROM team_members WHERE participant_id=? ORDER BY team_id")
+
+
+def team_version(conn, tid):
+    return fingerprint(
+        conn, tid,
+        "SELECT name FROM teams WHERE id=?",
+        "SELECT participant_id FROM team_members WHERE team_id=? ORDER BY participant_id")

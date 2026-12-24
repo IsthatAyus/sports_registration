@@ -3,7 +3,7 @@
 <h1>{{ team['name'] or 'Team %d' % team['id'] }} ({{ team['game'] }})</h1>
 <div class="reg">
   <form method="post">
-    {{ m.csrf() }}
+    {{ m.csrf() }}<input type="hidden" name="version" value="{{ version }}">
     <section>
       <h2>Team details</h2>
       <div class="fields">

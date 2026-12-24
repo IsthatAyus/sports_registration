@@ -3,7 +3,7 @@ import sqlite3
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from ..db import get_db
-from ..people import add_person, duplicates, read_person
+from ..people import add_person, duplicates, person_version, read_person
 
 bp = Blueprint("registration", __name__)
 
@@ -49,36 +49,44 @@ def register(pid):
         new_names = {g["id"]: request.form.get(f"newteam_{g['id']}", "") for g in games}
         if not error and not selected:
             error = "Choose at least one game."
-        if not error and not request.form.get("force"):
-            dups = duplicates(conn, person, pid)
         if error:
             flash(error)
-        elif not dups:
+        else:
             try:
                 with conn:  # everything is saved together, or nothing is
-                    if pid:
-                        conn.execute(
-                            "UPDATE participants SET name=?, semester=?, course=?, sex=? WHERE id=?",
-                            (person["name"], person["semester"], person["course"],
-                             person["sex"], pid))
-                        conn.executemany(
-                            "DELETE FROM registrations WHERE participant_id=? AND game_id=?",
-                            [(pid, g) for g in current - selected])
-                        conn.executemany("INSERT INTO registrations VALUES (?,?)",
-                                         [(pid, g) for g in selected - current])
-                        saved_id = pid
-                    else:
-                        saved_id = add_person(conn, person, selected)
-                    for g in games:
-                        if g["id"] in selected and g["kind"] == "team":
-                            save_team(conn, saved_id, g["id"], chosen[g["id"]],
-                                      new_names[g["id"]], g["active"])
-                flash("Saved.")
-                return redirect(url_for("records.index" if pid else ".register"))
+                    conn.execute("BEGIN IMMEDIATE")  # one writer at a time
+                    if pid and request.form.get("version") != person_version(conn, pid):
+                        flash("Someone else changed this participant. Check and try again.")
+                        return redirect(url_for(".register", pid=pid))
+                    if not request.form.get("force"):
+                        dups = duplicates(conn, person, pid)
+                    if not dups:
+                        if pid:
+                            conn.execute(
+                                "UPDATE participants SET name=?, semester=?, course=?, sex=? WHERE id=?",
+                                (person["name"], person["semester"], person["course"],
+                                 person["sex"], pid))
+                            conn.executemany(
+                                "DELETE FROM registrations WHERE participant_id=? AND game_id=?",
+                                [(pid, g) for g in current - selected])
+                            conn.executemany("INSERT INTO registrations VALUES (?,?)",
+                                             [(pid, g) for g in selected - current])
+                            saved_id = pid
+                        else:
+                            saved_id = add_person(conn, person, selected)
+                        for g in games:
+                            if g["id"] in selected and g["kind"] == "team":
+                                save_team(conn, saved_id, g["id"], chosen[g["id"]],
+                                          new_names[g["id"]], g["active"])
+                if not dups:
+                    flash("Saved.")
+                    return redirect(url_for("records.index" if pid else ".register"))
             except sqlite3.IntegrityError:
                 flash("That team name is already used in this game. Pick it from the list instead.")
 
     teams = conn.execute("SELECT * FROM teams ORDER BY id").fetchall()
-    return render_template("registration.html", pid=pid, person=person or {}, games=games,
+    # After a failed save keep the version the form was opened with
+    version = request.form.get("version") or person_version(conn, pid)
+    return render_template("registration.html", version=version, pid=pid, person=person or {}, games=games,
                            selected=selected, dups=dups, teams=teams, chosen=chosen,
                            new_names=new_names)
