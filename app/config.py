@@ -13,7 +13,10 @@ def get_data_dir():
     return data_dir
 
 
-DATABASE = get_data_dir() / "sports_club.db"
+DATA_DIR = get_data_dir()
+DATABASE = DATA_DIR / "sports_club.db"
+PASSWORD_FILE = DATA_DIR / "admin_password.txt"
+SECRET_FILE = DATA_DIR / "secret_key.txt"
 HOST = "127.0.0.1"
 PORT = 5000
 COURSES = ("BCSIT", "BBA", "BBA Finance")
