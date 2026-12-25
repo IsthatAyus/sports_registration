@@ -1,19 +1,26 @@
 {% extends "base.html" %}{% import "_macros.html" as m %}
 {% block content %}
-<h1>Tie sheet{% if game %}: {{ game['name'] }}{% endif %}</h1>
+<h1>Tie sheet{% if game %}: {{ game['name'] }}{% if sex %} ({{ sex }}){% endif %}{% endif %}</h1>
 <form method="get" class="row noprint">
   <select name="game" required aria-label="Game"><option value="">Choose game</option>
     {% for g in games %}<option value="{{ g['id'] }}" {% if game and g['id'] == game['id'] %}selected{% endif %}>{{ g['name'] }} ({{ g['kind'] }})</option>{% endfor %}
+  </select>
+  <select name="sex" aria-label="Category">
+    <option value="">All</option>
+    {% for s in config.SEXES %}<option value="{{ s }}" {% if sex == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
   <button>Show</button>
 </form>
 {% if game %}
 <div class="row noprint">
   <form method="post" action="{{ url_for('tiesheet.make', gid=game['id']) }}" {% if rounds %}data-confirm="Draw again? The current tie sheet and results will be lost."{% endif %}>
-    {{ m.csrf() }}<input type="hidden" name="draw" value="{{ draw_id }}"><button>{{ "Draw again" if rounds else "Make random draw" }} ({{ count }} entries now)</button>
+    {{ m.csrf() }}<input type="hidden" name="sex" value="{{ sex }}"><input type="hidden" name="draw" value="{{ draw_id }}"><button>{{ "Draw again" if rounds else "Make random draw" }} ({{ count }} entries now)</button>
   </form>
-  {% if rounds %}<a href="{{ url_for('tiesheet.excel', gid=game['id']) }}">Export to Excel</a>{% endif %}
+  {% if rounds %}<a href="{{ url_for('tiesheet.excel', gid=game['id'], sex=sex or None) }}">Export to Excel</a>{% endif %}
 </div>
+{% if game['kind'] == 'team' and sex %}
+<p class="noprint">Showing teams whose members are all {{ sex|lower }}.</p>
+{% endif %}
 {% if rounds %}
 <p class="noprint">Click the winner of each match. To print, press Ctrl+P.</p>
 {% set last = rounds[-1][0]['winner'] %}
@@ -24,7 +31,7 @@
     <h2>{{ title(r, rounds|length) }}</h2>
     {% for match in matches %}{% set n = loop.index0 %}
     <form method="post" action="{{ url_for('tiesheet.winner', gid=game['id']) }}" class="match">
-      {{ m.csrf() }}<input type="hidden" name="round" value="{{ r }}"><input type="hidden" name="match" value="{{ n }}">
+      {{ m.csrf() }}<input type="hidden" name="sex" value="{{ sex }}"><input type="hidden" name="round" value="{{ r }}"><input type="hidden" name="match" value="{{ n }}">
       <input type="hidden" name="draw" value="{{ draw_id }}"><input type="hidden" name="seen" value="{{ match['winner'] or '' }}">
       {% for name in (match['a'], match['b']) %}
       <button name="side" value="{{ loop.index0 }}" class="side {% if name and name == match['winner'] %}won{% endif %}"
