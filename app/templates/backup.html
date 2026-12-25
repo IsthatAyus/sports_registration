@@ -4,7 +4,7 @@
 <form method="post" action="{{ url_for('backup.download') }}">{{ m.csrf() }}<button>Download backup</button></form>
 <h2>Restore</h2>
 <p>This replaces all current records with the ones in the backup file.</p>
-<form method="post" action="{{ url_for('backup.restore') }}" enctype="multipart/form-data" data-confirm="Replace all current data?">
+<form method="post" action="{{ url_for('backup.restore') }}" enctype="multipart/form-data" class="row" data-confirm="Replace all current data?">
   {{ m.csrf() }}<input type="file" name="file" accept=".db" required><button class="danger">Restore backup</button>
 </form>
 {% endblock %}

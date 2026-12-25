@@ -29,7 +29,7 @@ def close_db(error=None):
 
 
 def migrate(conn):
-    """Upgrade an older database: 2 adds game types, 3 adds tie sheets."""
+    """Upgrade an older database: 2 adds game types, 3 adds tie sheets, 4 adds MBA."""
     if conn.execute("PRAGMA user_version").fetchone()[0] == 1:
         conn.execute("ALTER TABLE games ADD COLUMN kind TEXT NOT NULL DEFAULT 'team' "
                      "CHECK (kind IN ('team', 'individual'))")
@@ -42,6 +42,38 @@ def migrate(conn):
                      "REFERENCES games(id) ON DELETE CASCADE, data TEXT NOT NULL)")
         conn.execute("PRAGMA user_version = 3")
         conn.commit()
+
+    if conn.execute("PRAGMA user_version").fetchone()[0] == 3:
+        fk_on = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+        conn.commit()
+        conn.execute("PRAGMA foreign_keys = OFF")
+        try:
+            conn.execute("BEGIN")
+            conn.execute("""
+                CREATE TABLE participants_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL COLLATE NOCASE,
+                    semester INTEGER NOT NULL CHECK (semester BETWEEN 1 AND 8),
+                    course TEXT NOT NULL CHECK (course IN ('BCSIT', 'BBA', 'BBA Finance', 'MBA')),
+                    sex TEXT NOT NULL CHECK (sex IN ('Male', 'Female'))
+                )
+            """)
+            conn.execute("""
+                INSERT INTO participants_new (id, name, semester, course, sex)
+                SELECT id, name, semester, course, sex FROM participants
+            """)
+            conn.execute("DROP TABLE participants")
+            conn.execute("ALTER TABLE participants_new RENAME TO participants")
+            if conn.execute("PRAGMA foreign_key_check").fetchall():
+                raise sqlite3.IntegrityError("Foreign key check failed during migration.")
+            conn.execute("PRAGMA user_version = 4")
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            if fk_on:
+                conn.execute("PRAGMA foreign_keys = ON")
 
 
 def init_db():

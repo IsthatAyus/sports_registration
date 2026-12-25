@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#175c36">
   <title>Sports Club Registration</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
   <header>
-    <strong>Sports Club</strong>
+    <strong class="brand">Sports Club</strong>
     {% if request.endpoint != 'auth.login' %}
     <nav>
       {% for endpoint, label in [('registration.register','Registration'), ('teams.index','Teams'),
@@ -19,7 +20,7 @@
     </nav>
     {% endif %}
     {% if session.get('admin') %}
-    <form method="post" action="{{ url_for('auth.logout') }}">
+    <form method="post" action="{{ url_for('auth.logout') }}" class="logout">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Log out</button>
     </form>
     {% endif %}

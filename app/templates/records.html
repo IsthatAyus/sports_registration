@@ -1,36 +1,40 @@
 {% extends "base.html" %}{% import "_macros.html" as m %}
 {% block content %}
 <h1>Records</h1>
-<form method="get" class="row">
-  <input name="q" placeholder="Search name or team" value="{{ request.args.get('q', '') }}">
-  <select name="game"><option value="">All games</option>
+<form method="get" class="filters">
+  <input name="q" type="search" enterkeyhint="search" placeholder="Search name or team" value="{{ request.args.get('q', '') }}">
+  <select name="game" aria-label="Game"><option value="">All games</option>
     {% for g in games %}<option value="{{ g['id'] }}" {% if request.args.get('game') == g['id']|string %}selected{% endif %}>{{ g['name'] }}</option>{% endfor %}
   </select>
   {{ m.choose('Semester', 'semester', config.SEMESTERS, request.args.get('semester'), 'All') }}
   {{ m.choose('Course', 'course', config.COURSES, request.args.get('course'), 'All') }}
   {{ m.choose('Sex', 'sex', config.SEXES, request.args.get('sex'), 'All') }}
-  <button>Filter</button> <a href="{{ url_for('records.index') }}">Clear</a>
+  <div class="filter-actions"><button>Filter</button> <a href="{{ url_for('records.index') }}">Clear</a></div>
 </form>
-<p>
-  <a href="{{ url_for('export.export') }}">Export all to Excel</a> |
+<p class="row">
+  <a href="{{ url_for('export.export') }}">Export all to Excel</a>
   <a href="{{ url_for('export.export', **request.args.to_dict()) }}">Export filtered to Excel</a>
 </p>
 <h2>Participants ({{ people|length }})</h2>
+<div class="table-wrap">
 <table>
   <tr><th>Name</th><th>Semester</th><th>Course</th><th>Sex</th><th>Games</th><th></th></tr>
   {% for p in people %}
   <tr><td>{{ p['name'] }}</td><td>{{ p['semester'] }}</td><td>{{ p['course'] }}</td><td>{{ p['sex'] }}</td><td>{{ p['games'] }}</td>
-    <td><a href="{{ url_for('registration.register', pid=p['id']) }}">Edit</a>
+    <td class="actions"><a href="{{ url_for('registration.register', pid=p['id']) }}">Edit</a>
       <form method="post" action="{{ url_for('records.delete', pid=p['id']) }}" data-confirm="Delete this participant?">{{ m.csrf() }}<button class="danger">Delete</button></form></td></tr>
   {% endfor %}
 </table>
+</div>
 <h2>Teams ({{ teams|length }})</h2>
+<div class="table-wrap">
 <table>
   <tr><th>Team</th><th>Game</th><th>Members</th><th></th></tr>
   {% for t in teams %}
   <tr><td>{{ t['label'] }}</td><td>{{ t['game'] }}</td><td>{{ t['members']|map(attribute='name')|join(', ') }}</td>
-    <td><a href="{{ url_for('teams.team', tid=t['id']) }}">Edit</a>
+    <td class="actions"><a href="{{ url_for('teams.team', tid=t['id']) }}">Edit</a>
       <form method="post" action="{{ url_for('teams.delete', tid=t['id']) }}" data-confirm="Delete this team?">{{ m.csrf() }}<button class="danger">Delete</button></form></td></tr>
   {% endfor %}
 </table>
+</div>
 {% endblock %}

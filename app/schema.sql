@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS participants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL COLLATE NOCASE,
     semester INTEGER NOT NULL CHECK (semester BETWEEN 1 AND 8),
-    course TEXT NOT NULL CHECK (course IN ('BCSIT', 'BBA', 'BBA Finance')),
+    course TEXT NOT NULL CHECK (course IN ('BCSIT', 'BBA', 'BBA Finan`ce', 'MBA')),
     sex TEXT NOT NULL CHECK (sex IN ('Male', 'Female'))
 );
 CREATE TABLE IF NOT EXISTS games (

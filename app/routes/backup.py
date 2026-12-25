@@ -29,7 +29,7 @@ def is_valid(path):
             ref.execute("PRAGMA user_version = 1")
             db.migrate(ref)
             return (layout(conn) == layout(ref)
-                    and conn.execute("PRAGMA user_version").fetchone()[0] == 3
+                    and conn.execute("PRAGMA user_version").fetchone()[0] == 4
                     and conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
                     and not conn.execute("PRAGMA foreign_key_check").fetchall())
     except sqlite3.Error:
